@@ -1,0 +1,5 @@
+# Ignore training data and large binary files
+TrainingData/
+*.bin
+*.pt
+*.npy
