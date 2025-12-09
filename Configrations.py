@@ -6,7 +6,7 @@ import argparse
 class TopConfig:
     def __init__(self):
         # select functions to be executed, including generating data(GenData), training(Train), and simulation(Simulation)
-        self.function = 'Simulation'  # GenData | Train | Simulation
+        self.function = 'Train'  # GenData | Train | Simulation
 
         # code
         self.N_code = 576
@@ -134,51 +134,3 @@ class TopConfig:
         # Sync simulation covariance if robustness test not used
         if self.corr_para_simu == self.corr_para:
             self.cov_1_2_file_simu = self.cov_1_2_file
-
-
-class TrainingConfig:
-    def __init__(self, top_config: TopConfig):
-        # Data generation SNRs follow the top level config
-        self.SNR_set_gen_data = top_config.SNR_set_gen_data
-
-        # File locations for generated features/labels
-        self.training_feature_file = os.path.join('TrainingData', 'features.bin')
-        self.training_label_file = os.path.join('TrainingData', 'labels.bin')
-        self.test_feature_file = os.path.join('TestData', 'features.bin')
-        self.test_label_file = os.path.join('TestData', 'labels.bin')
-
-        # Keep minibatch sizes divisible by the number of SNR points
-        samples_per_snr = 100
-        snr_points = len(self.SNR_set_gen_data)
-        self.training_minibatch_size = samples_per_snr * snr_points
-        self.test_minibatch_size = samples_per_snr * snr_points
-
-        # Total samples (can be adjusted later if needed)
-        self.training_sample_num = self.training_minibatch_size * 100
-        self.test_sample_num = self.test_minibatch_size * 10
-
-        # Training hyperparameters
-        self.normality_test_enabled = top_config.normality_test_enabled
-        self.normality_lambda = top_config.normality_lambda
-        self.epoch_num = 5000
-
-
-class NetConfig:
-    def __init__(self, top_config: TopConfig):
-        self.total_layers = int(top_config.layer_num)
-        self.filter_sizes = np.array(top_config.filter_sizes, dtype=np.int32)
-        self.feature_map_nums = np.array(top_config.feature_map_nums, dtype=np.int32)
-
-        # CNN input/output lengths match the code length
-        self.feature_length = top_config.N_code
-        self.label_length = top_config.N_code
-
-        # Save/restore behavior (restore the full network by default)
-        self.save_layers = self.total_layers
-        self.restore_layers = 0
-
-        # Output locations for trained models and residual noise stats
-        self.model_folder = 'Model/'
-        self.residual_noise_property_folder = 'TrainingData/'
-        os.makedirs(self.model_folder, exist_ok=True)
-        os.makedirs(self.residual_noise_property_folder, exist_ok=True)
